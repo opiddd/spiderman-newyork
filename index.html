@@ -503,10 +503,10 @@ function makeFacadeBitmap(f){
  return im;
 }
 function createFacadeGPU(){
- const canvas=document.createElement('canvas'),gl=canvas.getContext('webgl',{alpha:true,antialias:false,premultipliedAlpha:true,preserveDrawingBuffer:true,depth:true});if(!gl)throw Error('WebGL unavailable');
+ const canvas=document.createElement('canvas'),gl=canvas.getContext('webgl',{alpha:true,antialias:false,premultipliedAlpha:true,preserveDrawingBuffer:true,depth:true,powerPreference:'high-performance'});if(!gl)throw Error('WebGL unavailable');
  function shader(type,src){let sh=gl.createShader(type);gl.shaderSource(sh,src);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));return sh}
- let vs=shader(gl.VERTEX_SHADER,'attribute vec3 aPosition; attribute vec2 aUV; uniform vec2 uScale; varying vec2 vUV; void main(){float z=aPosition.z; gl_Position=vec4(aPosition.x*uScale.x,aPosition.y*uScale.y+z*0.1,1.00060018*z-0.60018005,z);vUV=aUV;}');
- let fs=shader(gl.FRAGMENT_SHADER,'precision mediump float; uniform sampler2D uTex; uniform vec3 uFog; uniform float uFogAmount; varying vec2 vUV; void main(){vec3 c=texture2D(uTex,vUV).rgb;gl_FragColor=vec4(mix(c,uFog,uFogAmount),1.0);}');
+ let vs=shader(gl.VERTEX_SHADER,'attribute vec3 aPosition; attribute vec2 aUV; uniform vec2 uScale; varying mediump vec2 vUV; void main(){float z=aPosition.z; gl_Position=vec4(aPosition.x*uScale.x,aPosition.y*uScale.y+z*0.1,1.00060018*z-0.60018005,z);vUV=aUV;}');
+ let fs=shader(gl.FRAGMENT_SHADER,'precision mediump float; uniform sampler2D uTex; uniform vec3 uFog; uniform float uFogAmount; varying mediump vec2 vUV; void main(){vec3 c=texture2D(uTex,vUV).rgb;gl_FragColor=vec4(mix(c,uFog,uFogAmount),1.0);}');
  let program=gl.createProgram();gl.attachShader(program,vs);gl.attachShader(program,fs);gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.deleteShader(vs);gl.deleteShader(fs);
  let buffer=gl.createBuffer(),pos=gl.getAttribLocation(program,'aPosition'),uv=gl.getAttribLocation(program,'aUV'),scale=gl.getUniformLocation(program,'uScale'),fog=gl.getUniformLocation(program,'uFog'),amount=gl.getUniformLocation(program,'uFogAmount'),tex=gl.getUniformLocation(program,'uTex');
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();gpuDisabled=true;gpuFault='context lost'});canvas.addEventListener('webglcontextrestored',()=>{facadeGPU=null;gpuDisabled=false;gpuFault=''});
